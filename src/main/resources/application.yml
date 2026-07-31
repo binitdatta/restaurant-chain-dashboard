@@ -1,0 +1,90 @@
+server:
+  port: 8090
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: restaurant-chain-dashboard
+
+  # =====================================================================================
+  # Database — MySQL 8.x. Schema is DBA-owned (see db/ddl.sql). Hibernate NEVER
+  # creates, alters, or drops tables: ddl-auto is fixed to "validate" so the app
+  # fails fast at startup if the mapped entities drift from the real schema.
+  # =====================================================================================
+  datasource:
+    url: jdbc:mysql://localhost:3306/restaurant_chain_db
+    username: root
+    password: localroot
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: rcm-hikari-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 25
+        '[order_inserts]': true
+        '[order_updates]': true
+    open-in-view: false
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+  # =====================================================================================
+  # Security — OAuth2 Client (Authorization Code + PKCE) for the Thymeleaf UI, and
+  # OAuth2 Resource Server (JWT bearer) for /api/** callers. Both point at the
+  # same Keycloak realm. Import keycloak/restaurant-chain-realm.json to provision
+  # the realm, client, roles, and demo users.
+  # =====================================================================================
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: ${KEYCLOAK_CLIENT_ID:restaurant-chain-dashboard-app}
+            client-authentication-method: none
+            authorization-grant-type: authorization_code
+            scope: openid, profile, email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/restaurant-chain}
+            user-name-attribute: preferred_username
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/restaurant-chain}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.rcm.dashboard: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+
+# App-specific settings
+rcm:
+  dashboard:
+    default-lookback-days: 30

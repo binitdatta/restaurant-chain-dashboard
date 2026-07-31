@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="pager(results, baseUrl, extraQuery)" aria-label="Page navigation" th:if="${results.totalPages > 1}">
+    <ul class="pagination justify-content-center mt-3">
+        <li class="page-item" th:classappend="${results.first} ? 'disabled' : ''">
+            <a class="page-link" th:href="${baseUrl} + '?page=' + ${results.number - 1} + ${extraQuery}">Previous</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, results.totalPages - 1)}"
+            th:classappend="${i == results.number} ? 'active' : ''">
+            <a class="page-link" th:href="${baseUrl} + '?page=' + ${i} + ${extraQuery}" th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${results.last} ? 'disabled' : ''">
+            <a class="page-link" th:href="${baseUrl} + '?page=' + ${results.number + 1} + ${extraQuery}">Next</a>
+        </li>
+    </ul>
+    <p class="text-center text-muted small">
+        Showing page <span th:text="${results.number + 1}">1</span> of
+        <span th:text="${results.totalPages}">1</span>
+        (<span th:text="${results.totalElements}">0</span> total results)
+    </p>
+</nav>
+</body>
+</html>

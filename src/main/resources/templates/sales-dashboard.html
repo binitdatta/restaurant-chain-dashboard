@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid px-4 pb-5">
+    <div class="page-header">
+        <h2><i class="bi bi-graph-up-arrow"></i> Sales &amp; Performance Dashboard</h2>
+        <form class="d-flex gap-2" id="dateRangeForm">
+            <input type="date" class="form-control form-control-sm" id="startDate"/>
+            <input type="date" class="form-control form-control-sm" id="endDate"/>
+            <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="kpi-tile kpi-tile--revenue">
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value" id="kpiRevenue">—</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-tile kpi-tile--orders">
+                <div class="kpi-label">Total Orders</div>
+                <div class="kpi-value" id="kpiOrders">—</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-tile kpi-tile--ticket">
+                <div class="kpi-label">Average Ticket</div>
+                <div class="kpi-value" id="kpiTicket">—</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-tile kpi-tile--alert">
+                <div class="kpi-label">Low Stock Alerts</div>
+                <div class="kpi-value" id="kpiLowStock">—</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+            <div class="chart-card">
+                <h6><i class="bi bi-graph-up"></i> Revenue &amp; Order Volume Trend</h6>
+                <div class="chart-canvas-wrap"><canvas id="revenueTrendChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-card">
+                <h6><i class="bi bi-pie-chart"></i> Revenue by Region</h6>
+                <div class="chart-canvas-wrap"><canvas id="regionRevenueChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <h6><i class="bi bi-bar-chart"></i> Top Performing Restaurants</h6>
+                <div class="chart-canvas-wrap"><canvas id="topRestaurantsChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <h6><i class="bi bi-egg-fried"></i> Top Selling Menu Items</h6>
+                <div class="chart-canvas-wrap"><canvas id="topMenuItemsChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-12">
+            <div class="rcm-card p-3">
+                <h6 class="fw-bold mb-3"><i class="bi bi-trophy"></i> Restaurant Performance Detail</h6>
+                <div class="table-responsive">
+                    <table class="table table-rcm table-hover mb-0" id="performanceTable">
+                        <thead>
+                        <tr>
+                            <th>Restaurant</th>
+                            <th>Region</th>
+                            <th class="text-end">Revenue</th>
+                            <th class="text-end">Orders</th>
+                            <th class="text-end">Avg Ticket</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/js/dashboard-charts.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => RcmDashboard.loadFullDashboard());
+</script>
+</body>
+</html>

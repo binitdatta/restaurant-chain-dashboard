@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid px-4 pb-5">
+    <div class="page-header">
+        <h2><i class="bi bi-box-seam"></i> Inventory Search</h2>
+    </div>
+
+    <form class="filter-panel" method="get" th:action="@{/inventory}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label>Restaurant</label>
+                <select class="form-select" name="restaurantId">
+                    <option value="">All Locations</option>
+                    <option th:each="r : ${restaurants}" th:value="${r.id}" th:text="${r.name}"
+                            th:selected="${criteria.restaurantId != null and criteria.restaurantId == r.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Category</label>
+                <select class="form-select" name="category">
+                    <option value="">All Categories</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                            th:selected="${criteria.category != null and criteria.category == c}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Item Name</label>
+                <input type="text" class="form-control" name="itemName" th:value="${criteria.itemName}"/>
+            </div>
+            <div class="col-md-3 form-check ms-2 mt-4">
+                <input class="form-check-input" type="checkbox" name="belowThresholdOnly" value="true"
+                       id="belowThresholdOnly" th:checked="${criteria.belowThresholdOnly != null and criteria.belowThresholdOnly}"/>
+                <label class="form-check-label" for="belowThresholdOnly">Low stock only</label>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+                <a href="/inventory" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-rcm table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Item</th>
+                <th>Restaurant</th>
+                <th>Category</th>
+                <th class="text-end">On Hand</th>
+                <th class="text-end">Reorder Threshold</th>
+                <th class="text-end">Unit Cost</th>
+                <th>Supplier</th>
+                <th>Last Restocked</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${results.content}" th:classappend="${i.belowThreshold} ? 'low-stock-row' : ''">
+                <td class="fw-semibold" th:text="${i.itemName}">Item</td>
+                <td th:text="${i.restaurantName}">Restaurant</td>
+                <td th:text="${i.category}">Category</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(i.quantityOnHand, 1, 2)} + ' ' + ${i.unitOfMeasure}">0</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(i.reorderThreshold, 1, 2)}">0</td>
+                <td class="text-end" th:text="${'$' + #numbers.formatDecimal(i.unitCost, 1, 2)}">$0.00</td>
+                <td th:text="${i.supplierName}">Supplier</td>
+                <td th:text="${i.lastRestockedDate != null ? #temporals.format(i.lastRestockedDate, 'MMM dd, yyyy') : '—'}">—</td>
+            </tr>
+            <tr th:if="${results.empty}">
+                <td colspan="8" class="text-center text-muted py-4">No inventory items match your search criteria.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:replace="~{fragments/pagination :: pager(${results}, '/inventory', ${extraQuery})}"></div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

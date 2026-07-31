@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Detail')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid px-4 pb-5">
+    <div class="page-header">
+        <h2><i class="bi bi-receipt"></i> Order <span th:text="${order.orderNumber}">ORD-001</span></h2>
+        <a href="/orders" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Orders</a>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="rcm-card p-3">
+                <h6 class="fw-bold">Order Info</h6>
+                <p class="mb-1"><strong>Restaurant:</strong> <span th:text="${order.restaurantName}"></span></p>
+                <p class="mb-1"><strong>Type:</strong> <span th:text="${order.orderType}"></span></p>
+                <p class="mb-1"><strong>Status:</strong>
+                    <span class="badge" th:classappend="'badge-order-' + ${#strings.toLowerCase(order.status)}"
+                          th:text="${order.status}"></span>
+                </p>
+                <p class="mb-0"><strong>Order Time:</strong>
+                    <span th:text="${#temporals.format(order.orderTime, 'MMM dd, yyyy HH:mm:ss')}"></span>
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="rcm-card p-3">
+                <h6 class="fw-bold">Customer &amp; Server</h6>
+                <p class="mb-1"><strong>Customer:</strong> <span th:text="${order.customerName} ?: 'Walk-in / N/A'"></span></p>
+                <p class="mb-1"><strong>Email:</strong> <span th:text="${order.customerEmail} ?: '—'"></span></p>
+                <p class="mb-0"><strong>Server:</strong> <span th:text="${order.serverName} ?: '—'"></span></p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="rcm-card p-3">
+                <h6 class="fw-bold">Payment</h6>
+                <p class="mb-1"><strong>Method:</strong> <span th:text="${order.paymentMethod}"></span></p>
+                <p class="mb-1"><strong>Subtotal:</strong> <span th:text="${'$' + #numbers.formatDecimal(order.subtotalAmount, 1, 2)}"></span></p>
+                <p class="mb-1"><strong>Tax:</strong> <span th:text="${'$' + #numbers.formatDecimal(order.taxAmount, 1, 2)}"></span></p>
+                <p class="mb-1"><strong>Discount:</strong> <span th:text="${'$' + #numbers.formatDecimal(order.discountAmount, 1, 2)}"></span></p>
+                <p class="mb-0 fw-bold"><strong>Total:</strong> <span th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 2)}"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rcm-card p-3">
+        <h6 class="fw-bold mb-3">Line Items</h6>
+        <table class="table table-rcm">
+            <thead>
+            <tr>
+                <th>Item</th>
+                <th class="text-end">Qty</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-end">Line Total</th>
+                <th>Notes</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <td th:text="${item.menuItemName}"></td>
+                <td class="text-end" th:text="${item.quantity}"></td>
+                <td class="text-end" th:text="${'$' + #numbers.formatDecimal(item.unitPrice, 1, 2)}"></td>
+                <td class="text-end" th:text="${'$' + #numbers.formatDecimal(item.lineTotal, 1, 2)}"></td>
+                <td th:text="${item.specialInstructions} ?: '—'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

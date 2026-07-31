@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Restaurants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid px-4 pb-5">
+    <div class="page-header">
+        <h2><i class="bi bi-building"></i> Restaurant Search</h2>
+    </div>
+
+    <form class="filter-panel" method="get" th:action="@{/restaurants}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label>Name</label>
+                <input type="text" class="form-control" name="name" th:value="${criteria.name}" placeholder="e.g. Bistro"/>
+            </div>
+            <div class="col-md-2">
+                <label>Code</label>
+                <input type="text" class="form-control" name="code" th:value="${criteria.code}" placeholder="RC-NE-001"/>
+            </div>
+            <div class="col-md-2">
+                <label>Region</label>
+                <select class="form-select" name="regionId">
+                    <option value="">All Regions</option>
+                    <option th:each="r : ${regions}" th:value="${r.id}" th:text="${r.name}"
+                            th:selected="${criteria.regionId != null and criteria.regionId == r.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>City</label>
+                <input type="text" class="form-control" name="city" th:value="${criteria.city}"/>
+            </div>
+            <div class="col-md-1">
+                <label>State</label>
+                <input type="text" class="form-control" name="state" maxlength="2" th:value="${criteria.state}"/>
+            </div>
+            <div class="col-md-2">
+                <label>Status</label>
+                <select class="form-select" name="status">
+                    <option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${criteria.status != null and criteria.status == s}"></option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+                <a href="/restaurants" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-rcm table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Region</th>
+                <th>City / State</th>
+                <th>Manager</th>
+                <th>Seats</th>
+                <th>Opened</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${results.content}">
+                <td><span class="fw-semibold" th:text="${r.code}">RC-000</span></td>
+                <td th:text="${r.name}">Restaurant Name</td>
+                <td th:text="${r.regionName}">Region</td>
+                <td th:text="${r.city} + ', ' + ${r.state}">City, ST</td>
+                <td th:text="${r.managerName} ?: '—'">Manager</td>
+                <td th:text="${r.seatingCapacity}">0</td>
+                <td th:text="${#temporals.format(r.openedDate, 'MMM dd, yyyy')}">Jan 1, 2020</td>
+                <td>
+                    <span class="badge" th:classappend="'badge-status-' + ${#strings.toLowerCase(r.status)}"
+                          th:text="${r.status}">ACTIVE</span>
+                </td>
+            </tr>
+            <tr th:if="${results.empty}">
+                <td colspan="8" class="text-center text-muted py-4">No restaurants match your search criteria.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:replace="~{fragments/pagination :: pager(${results}, '/restaurants', ${extraQuery})}"></div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

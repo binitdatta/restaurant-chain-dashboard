@@ -1,0 +1,164 @@
+{
+  "realm": "restaurant-chain",
+  "enabled": true,
+  "displayName": "Restaurant Chain Management",
+  "displayNameHtml": "<strong>Restaurant Chain</strong> Management Dashboard",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Full administrative access across all restaurants and regions"
+      },
+      {
+        "name": "REGIONAL_MANAGER",
+        "description": "Manages multiple restaurant locations within an assigned region"
+      },
+      {
+        "name": "MANAGER",
+        "description": "General/assistant manager scoped to a single restaurant location"
+      }
+    ]
+  },
+
+  "clients": [
+    {
+      "clientId": "restaurant-chain-dashboard-app",
+      "name": "Restaurant Chain Management Dashboard",
+      "description": "Thymeleaf UI + REST API — Authorization Code flow with PKCE (public client)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "clientAuthenticatorType": "client-secret",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8090/*"
+      },
+      "redirectUris": [
+        "http://localhost:8090/login/oauth2/code/keycloak",
+        "http://localhost:8090/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8090"
+      ],
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "restaurant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "restaurant_id",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "restaurant_id",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "restaurant-chain-api-service",
+      "name": "Restaurant Chain API Service Account",
+      "description": "Confidential client for service-to-service / integration testing calls against the resource server (client_credentials)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "secret": "changeit-in-keycloak-admin-console",
+      "fullScopeAllowed": true
+    }
+  ],
+
+  "users": [
+    {
+      "username": "admin.demo",
+      "email": "admin.demo@restaurantchain.com",
+      "firstName": "Ada",
+      "lastName": "Administrator",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ChangeMe123!",
+          "temporary": true
+        }
+      ],
+      "realmRoles": ["ADMIN"],
+      "attributes": {
+        "restaurant_id": ["0"]
+      }
+    },
+    {
+      "username": "regional.demo",
+      "email": "regional.demo@restaurantchain.com",
+      "firstName": "Rosa",
+      "lastName": "Regional",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ChangeMe123!",
+          "temporary": true
+        }
+      ],
+      "realmRoles": ["REGIONAL_MANAGER"],
+      "attributes": {
+        "restaurant_id": ["0"]
+      }
+    },
+    {
+      "username": "manager.demo",
+      "email": "manager.demo@restaurantchain.com",
+      "firstName": "Marcus",
+      "lastName": "Manager",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ChangeMe123!",
+          "temporary": true
+        }
+      ],
+      "realmRoles": ["MANAGER"],
+      "attributes": {
+        "restaurant_id": ["1"]
+      }
+    }
+  ]
+}

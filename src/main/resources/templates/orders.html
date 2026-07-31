@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orders')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid px-4 pb-5">
+    <div class="page-header">
+        <h2><i class="bi bi-receipt"></i> Order Search</h2>
+    </div>
+
+    <form class="filter-panel" method="get" th:action="@{/orders}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label>Order #</label>
+                <input type="text" class="form-control" name="orderNumber" th:value="${criteria.orderNumber}"/>
+            </div>
+            <div class="col-md-2">
+                <label>Restaurant</label>
+                <select class="form-select" name="restaurantId">
+                    <option value="">All</option>
+                    <option th:each="r : ${restaurants}" th:value="${r.id}" th:text="${r.name}"
+                            th:selected="${criteria.restaurantId != null and criteria.restaurantId == r.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Type</label>
+                <select class="form-select" name="orderType">
+                    <option value="">All</option>
+                    <option th:each="t : ${orderTypes}" th:value="${t}" th:text="${t}"
+                            th:selected="${criteria.orderType != null and criteria.orderType == t}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Status</label>
+                <select class="form-select" name="status">
+                    <option value="">All</option>
+                    <option th:each="s : ${orderStatuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${criteria.status != null and criteria.status == s}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Payment</label>
+                <select class="form-select" name="paymentMethod">
+                    <option value="">All</option>
+                    <option th:each="p : ${paymentMethods}" th:value="${p}" th:text="${p}"
+                            th:selected="${criteria.paymentMethod != null and criteria.paymentMethod == p}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Customer Name</label>
+                <input type="text" class="form-control" name="customerName" th:value="${criteria.customerName}"/>
+            </div>
+            <div class="col-md-2">
+                <label>Start Date</label>
+                <input type="date" class="form-control" name="startDate" th:value="${criteria.startDate}"/>
+            </div>
+            <div class="col-md-2">
+                <label>End Date</label>
+                <input type="date" class="form-control" name="endDate" th:value="${criteria.endDate}"/>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+                <a href="/orders" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-rcm table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Restaurant</th>
+                <th>Type</th>
+                <th>Order Time</th>
+                <th>Server</th>
+                <th class="text-end">Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${results.content}">
+                <td class="fw-semibold" th:text="${o.orderNumber}">ORD-001</td>
+                <td th:text="${o.restaurantName}">Restaurant</td>
+                <td th:text="${o.orderType}">DINE_IN</td>
+                <td th:text="${#temporals.format(o.orderTime, 'MMM dd, yyyy HH:mm')}">Jan 1, 2026 12:00</td>
+                <td th:text="${o.serverName} ?: '—'">Server</td>
+                <td class="text-end" th:text="${'$' + #numbers.formatDecimal(o.totalAmount, 1, 2)}">$0.00</td>
+                <td th:text="${o.paymentMethod}">CREDIT_CARD</td>
+                <td>
+                    <span class="badge" th:classappend="'badge-order-' + ${#strings.toLowerCase(o.status)}"
+                          th:text="${o.status}">COMPLETED</span>
+                </td>
+                <td>
+                    <a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> View
+                    </a>
+                </td>
+            </tr>
+            <tr th:if="${results.empty}">
+                <td colspan="9" class="text-center text-muted py-4">No orders match your search criteria.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:replace="~{fragments/pagination :: pager(${results}, '/orders', ${extraQuery})}"></div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
